@@ -1,0 +1,74 @@
+
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  memberships  Membership[]
+  responses    Response[]
+  subscriptions Subscription[]
+}
+
+model Loop {
+  id          String   @id @default(uuid())
+  ownerId     String
+  name        String
+  emoji       String?
+  description String?
+  timezone    String   @default("UTC")
+  isPaused    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  memberships Membership[]
+  issues      Issue[]
+}
+
+model Membership {
+  id        String @id @default(uuid())
+  userId    String
+  loopId    String
+  role      String @default("member")
+  status    String @default("active")
+}
+
+model Issue {
+  id        String   @id @default(uuid())
+  loopId    String
+  seq       Int
+  openDate  DateTime
+  dueDate   DateTime
+  sendAt    DateTime?
+  status    String   @default("open")
+  prompts   IssuePrompt[]
+  responses Response[]
+}
+
+model Prompt {
+  id          String @id @default(uuid())
+  kind        String
+  title       String
+  helperText  String?
+  featured    Boolean @default(false)
+  issues      IssuePrompt[]
+}
+
+model IssuePrompt {
+  id        String  @id @default(uuid())
+  issueId   String
+  promptId  String
+  position  Int
+  config    Json?
+}
+
+model Response {
+  id         String   @id @default(uuid())
+  issueId    String
+  userId     String
+  answers    Json
+  notes      String?
+  source     String   @default("web")
+  submittedAt DateTime @default(now())
+}
